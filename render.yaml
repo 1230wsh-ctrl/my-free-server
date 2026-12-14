@@ -10,7 +10,7 @@ services:
       - key: NODE_VERSION
         value: 24.22.1
       - key: NODE_OPTIONS
-        value: --max-old-space-size=384
+        value: --max-old-space-size=256
       # PUBLIC_URL intentionally unset: the proxy reads Render's
       # RENDER_EXTERNAL_URL so the trust fence always matches the real hostname.
       - key: ACCESS_PASSWORD

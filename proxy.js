@@ -65,6 +65,9 @@ const child = spawn(process.execPath, args, {
   env: {
     ...process.env,
     DSH_HOME: process.env.DSH_HOME || "/opt/render/.dsh",
+    // Free tier is 512 MB total. Cap dsh's own V8 heap so the pair of Node
+    // processes cannot push the container over the limit and get OOM-killed.
+    NODE_OPTIONS: "--max-old-space-size=256",
   },
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -285,4 +288,5 @@ server.on("upgrade", async (req, socket, head) => {
 server.listen(PORT, "0.0.0.0", () => {
   log(`listening on 0.0.0.0:${PORT}; dsh is loopback-only on port ${DSH_PORT}`);
   log(`public URL: ${PUBLIC_URL}`);
+  log(`node ${process.version}, heap cap ${process.env.NODE_OPTIONS}, rss ${Math.round(process.memoryUsage().rss / 1048576)}MB`);
 });
