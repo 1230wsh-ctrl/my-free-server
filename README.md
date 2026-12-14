@@ -4,7 +4,7 @@
 
 ## Render 控制台
 
-服务：`my-free-server-1`，新加坡，**Free / $0 month**，不绑卡。
+服务：`my-free-server-1-xyfn`，新加坡，**Free / $0 month**，不绑卡。
 
 | 设置 | 值 |
 | --- | --- |
@@ -21,7 +21,6 @@ Environment 里由老大亲手填：
 | --- | --- |
 | `ACCESS_PASSWORD` | 自己定的密码，登录用户名固定 `admin` |
 | `DEEPSEEK_API_KEY` | DeepSeek 密钥，仅留在 Render 服务端 |
-| `PUBLIC_URL` | `https://my-free-server-1.onrender.com` |
 | `NODE_VERSION` | `24.22.1` |
 | `NODE_OPTIONS` | `--max-old-space-size=384` |
 
@@ -30,7 +29,7 @@ Environment 里由老大亲手填：
 ## 验证
 
 1. 部署状态为 **Live**，日志无 OOM。
-2. 手机浏览器打开 `https://my-free-server-1.onrender.com`。
+2. 手机浏览器打开 `https://my-free-server-1-xyfn.onrender.com`。
 3. 首次出现浏览器密码框：用户名 `admin`，密码为 `ACCESS_PASSWORD`。
 4. 冷启动可能显示启动页并每 5 秒重试，之后进入 DeepSeek Harness。
 5. 新部署首次可能需要一两分钟安装依赖；Render 免费服务闲置会休眠，冷启动较慢。

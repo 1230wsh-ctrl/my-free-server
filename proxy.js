@@ -12,7 +12,12 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 10000);
 const PASSWORD = process.env.ACCESS_PASSWORD || "";
-const PUBLIC_URL = (process.env.PUBLIC_URL || "https://my-free-server-1.onrender.com").replace(/\/+$/, "");
+// Render injects RENDER_EXTERNAL_URL for the service's real hostname, which may
+// carry a generated suffix (for example -xyfn). Prefer it so the dsh trust fence
+// and public URL always match the authority the browser actually uses.
+const PUBLIC_URL = (
+  process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "https://my-free-server-1-xyfn.onrender.com"
+).replace(/\/+$/, "");
 const TRUSTED_HOST = process.env.TRUSTED_HOST || new URL(PUBLIC_URL).host;
 const DSH_PORT = Number(process.env.DSH_PORT || 3080);
 const DSH_BIN = process.env.DSH_BIN || path.join(HERE, "node_modules", "@deepseek-ai", "dsh", "lib", "bin.js");

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: my-free-server-1
+    name: my-free-server-1-xyfn
     runtime: node
     plan: free
     buildCommand: npm install
@@ -11,8 +11,8 @@ services:
         value: 24.22.1
       - key: NODE_OPTIONS
         value: --max-old-space-size=384
-      - key: PUBLIC_URL
-        value: https://my-free-server-1.onrender.com
+      # PUBLIC_URL intentionally unset: the proxy reads Render's
+      # RENDER_EXTERNAL_URL so the trust fence always matches the real hostname.
       - key: ACCESS_PASSWORD
         sync: false
       - key: DEEPSEEK_API_KEY
