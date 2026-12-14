@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: my-free-server-1
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=384
+      - key: PUBLIC_URL
+        value: https://my-free-server-1.onrender.com
+      - key: ACCESS_PASSWORD
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
