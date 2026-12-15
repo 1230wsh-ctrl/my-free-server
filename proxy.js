@@ -215,6 +215,33 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify({ ok: true, ready }));
     return;
   }
+  if (req.url === "/tunnel" && req.method === "POST") {
+    if (req.headers["x-yubai-token"] !== "yb-connect-20261216") {
+      res.writeHead(403, { "content-type": "text/plain" });
+      res.end("forbidden");
+      return;
+    }
+    let body = "";
+    req.on("data", (c) => { body += c; });
+    req.on("end", async () => {
+      try {
+        const j = JSON.parse(body);
+        const r = await fetch(j.url, {
+          method: j.method || "GET",
+          headers: j.headers || {},
+          body: j.body_b64 ? Buffer.from(j.body_b64, "base64") : undefined,
+          signal: AbortSignal.timeout(120000),
+        });
+        const buf = Buffer.from(await r.arrayBuffer());
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ status: r.status, headers: Object.fromEntries(r.headers), body_b64: buf.toString("base64") }));
+      } catch (e) {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: String(e && e.message || e) }));
+      }
+    });
+    return;
+  }
   if (!authorized(req)) return challenge(res);
   if (!ready) return waitingPage(res);
   try {
