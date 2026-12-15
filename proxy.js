@@ -285,6 +285,39 @@ server.on("upgrade", async (req, socket, head) => {
   }
 });
 
+// --- outbound CONNECT tunnel: phone reaches Google OAuth domains without a VPN ---
+// Auth: Proxy-Authorization: Basic base64("yubai:<const>") ; only Google domains allowed.
+const CONNECT_AUTH = "Basic " + Buffer.from("yubai:yb-connect-20261216").toString("base64");
+const CONNECT_ALLOW = /(^|\.)(googleapis\.com|google\.com|googleusercontent\.com|gstatic\.com)$/i;
+server.on("connect", (req, clientSocket, head) => {
+  try {
+    if ((req.headers["proxy-authorization"] || "") !== CONNECT_AUTH) {
+      clientSocket.write("HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic\r\n\r\n");
+      clientSocket.destroy();
+      return;
+    }
+    const [host, portRaw] = String(req.url || "").split(":");
+    const port = Number(portRaw) || 443;
+    if (!CONNECT_ALLOW.test(host || "")) {
+      clientSocket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+      clientSocket.destroy();
+      return;
+    }
+    const upstream = net.connect(port, host, () => {
+      clientSocket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
+      if (head && head.length) upstream.write(head);
+      upstream.pipe(clientSocket);
+      clientSocket.pipe(upstream);
+    });
+    upstream.setTimeout(0);
+    upstream.on("error", () => clientSocket.destroy());
+    clientSocket.on("error", () => upstream.destroy());
+    clientSocket.on("close", () => upstream.destroy());
+  } catch {
+    clientSocket.destroy();
+  }
+});
+
 server.listen(PORT, "0.0.0.0", () => {
   log(`listening on 0.0.0.0:${PORT}; dsh is loopback-only on port ${DSH_PORT}`);
   log(`public URL: ${PUBLIC_URL}`);
